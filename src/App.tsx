@@ -156,7 +156,6 @@ function App() {
         return
       }
       
-      const elapsed = Date.now() - startTimeRef.current
       const speed = 20 // ピクセル/フレーム
       
       setReelPositions(prev => {
