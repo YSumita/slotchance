@@ -1,0 +1,692 @@
+/* bodyとhtmlの余白をリセット */
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.app {
+  min-height: 100vh;
+  padding: 2rem 0;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  position: relative;
+  overflow-x: hidden;
+  width: 100vw;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.app::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 50%, rgba(255, 0, 0, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+h1 {
+  text-align: center;
+  color: #ffd700;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  text-shadow: 
+    0 0 10px rgba(255, 215, 0, 0.8),
+    0 0 20px rgba(255, 215, 0, 0.6),
+    2px 2px 4px rgba(0, 0, 0, 0.8);
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    text-shadow: 
+      0 0 10px rgba(255, 215, 0, 0.8),
+      0 0 20px rgba(255, 215, 0, 0.6),
+      2px 2px 4px rgba(0, 0, 0, 0.8);
+  }
+  to {
+    text-shadow: 
+      0 0 20px rgba(255, 215, 0, 1),
+      0 0 30px rgba(255, 215, 0, 0.8),
+      0 0 40px rgba(255, 215, 0, 0.6),
+      2px 2px 4px rgba(0, 0, 0, 0.8);
+  }
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto 0 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  position: relative;
+  z-index: 1;
+  padding-right: 2rem;
+}
+
+/* 横長の画面（1024px以上）で100%幅になる */
+@media (min-width: 1024px) {
+  .app {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 100%);
+    padding: 2rem 0;
+    width: 100vw;
+    box-sizing: border-box;
+  }
+  
+  .container {
+    max-width: 100%;
+    width: calc(100% - 2rem);
+    margin-left: 2rem;
+    margin-right: 0;
+    padding-right: 3rem;
+    box-sizing: border-box;
+    gap: 3rem;
+  }
+  
+  .input-section {
+    max-width: 100%;
+  }
+  
+  .slot-section {
+    max-width: 100%;
+  }
+  
+  .slot-machine {
+    flex-shrink: 0;
+  }
+}
+
+.input-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.input-section h2 {
+  margin-top: 0;
+  color: #667eea;
+  font-size: 1.5rem;
+}
+
+.input-group {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.name-input {
+  flex: 1;
+  padding: 0.75rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+.name-input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.add-button {
+  padding: 0.75rem 1.5rem;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.add-button:hover {
+  background: #5568d3;
+}
+
+.file-upload-section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.file-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-bottom: 0.5rem;
+}
+
+.file-upload-label:hover {
+  background: #45a049;
+}
+
+.file-upload-icon {
+  font-size: 1.2rem;
+}
+
+.file-upload-input {
+  display: none;
+}
+
+.file-upload-hint {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #666;
+  line-height: 1.4;
+}
+
+.participants-list {
+  margin-top: 2rem;
+}
+
+.participants-list h3 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.participant-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0f0f0;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+}
+
+.remove-button {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.remove-button:hover {
+  background: #ff5252;
+}
+
+.slot-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.slot-machine {
+  background: linear-gradient(135deg, #8b0000 0%, #dc143c 50%, #8b0000 100%);
+  border-radius: 30px;
+  padding: 30px;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 0 30px rgba(255, 215, 0, 0.2),
+    0 0 40px rgba(255, 215, 0, 0.3);
+  border: 4px solid #ffd700;
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+}
+
+.slot-machine::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+  border-radius: 32px;
+  z-index: -1;
+  animation: borderGlow 2s ease-in-out infinite;
+}
+
+@keyframes borderGlow {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.slot-machine-top {
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.slot-machine-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 
+    0 0 10px rgba(255, 215, 0, 0.8),
+    0 0 20px rgba(255, 215, 0, 0.6),
+    3px 3px 6px rgba(0, 0, 0, 0.8);
+  letter-spacing: 5px;
+  animation: titlePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes titlePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.slot-machine-lights {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.light {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffd700;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+  animation: lightBlink 1s ease-in-out infinite;
+}
+
+.light:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.light:nth-child(2) {
+  animation-delay: 0.33s;
+}
+
+.light:nth-child(3) {
+  animation-delay: 0.66s;
+}
+
+@keyframes lightBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+
+.slot-reels-container {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.slot-reel-wrapper {
+  position: relative;
+  flex: 1;
+  max-width: 150px;
+}
+
+.slot-reel-frame {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  border-radius: 15px;
+  padding: 15px;
+  border: 3px solid #ffd700;
+  box-shadow: 
+    inset 0 0 20px rgba(0, 0, 0, 0.8),
+    0 0 20px rgba(255, 215, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  height: 300px;
+  box-sizing: border-box;
+}
+
+.slot-reel-frame::before,
+.slot-reel-frame::after {
+  content: '';
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+}
+
+.slot-reel-frame::before {
+  top: 0;
+  height: 100px;
+  background: rgba(0, 0, 0, 0.75);
+  left: 0;
+  right: 0;
+}
+
+.slot-reel-frame::after {
+  bottom: 0;
+  height: 100px;
+  background: rgba(0, 0, 0, 0.75);
+  left: 0;
+  right: 0;
+}
+
+.slot-reel-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+}
+
+.slot-reel-item {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #ffd700;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+  text-shadow: 
+    0 0 10px rgba(255, 215, 0, 0.8),
+    2px 2px 4px rgba(0, 0, 0, 0.8);
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+
+.slot-reel-item.empty {
+  color: #666;
+  font-size: 0.9rem;
+  text-shadow: none;
+}
+
+.reel-indicator {
+  position: absolute;
+  top: 0;
+  left: 15px;
+  right: 15px;
+  margin-top: 100px;
+  height: 100px;
+  border-top: 4px solid #ffd700;
+  border-bottom: 4px solid #ffd700;
+  pointer-events: none;
+  z-index: 11;
+  box-shadow: 
+    0 0 20px rgba(255, 215, 0, 0.8),
+    inset 0 0 20px rgba(255, 215, 0, 0.3);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 215, 0, 0.2) 0%,
+    transparent 20%,
+    transparent 80%,
+    rgba(255, 215, 0, 0.2) 100%
+  );
+}
+
+
+.stop-button {
+  margin-top: 15px;
+  padding: 0.8rem 1.5rem;
+  background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+  color: white;
+  border: 3px solid #ffd700;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 
+    0 5px 15px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(255, 215, 0, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  width: 100%;
+}
+
+.stop-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 8px 20px rgba(0, 0, 0, 0.6),
+    0 0 15px rgba(255, 215, 0, 0.5);
+  background: linear-gradient(135deg, #ff1744 0%, #c51162 100%);
+}
+
+.stop-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.stop-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: linear-gradient(135deg, #666 0%, #444 100%);
+}
+
+.slot-machine-bottom {
+  margin-top: 20px;
+}
+
+.slot-machine-controls {
+  display: flex;
+  justify-content: center;
+}
+
+.casino-spin-button {
+  padding: 1.5rem 3rem;
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+  color: #8b0000;
+  border: 4px solid #ffed4e;
+  border-radius: 50px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(255, 215, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.casino-spin-button::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: rotate(45deg);
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  0% {
+    left: -50%;
+  }
+  100% {
+    left: 150%;
+  }
+}
+
+.casino-spin-button:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 
+    0 15px 40px rgba(0, 0, 0, 0.6),
+    0 0 30px rgba(255, 215, 0, 0.8);
+}
+
+.casino-spin-button:active:not(:disabled) {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.casino-spin-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  animation: none;
+}
+
+.spinning-text {
+  animation: spinText 0.5s ease-in-out infinite;
+}
+
+@keyframes spinText {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.reset-button {
+  padding: 1rem 2rem;
+  background: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.reset-button:hover {
+  background: #5a6268;
+}
+
+.winner-section {
+  width: 100%;
+  max-width: 400px;
+}
+
+.winner-card {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.3),
+    0 0 40px rgba(255, 215, 0, 0.5);
+  animation: winnerPop 0.5s ease-out;
+  border: 3px solid #ffed4e;
+}
+
+@keyframes winnerPop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.winner-card h2 {
+  margin: 0 0 1rem 0;
+  color: #8b0000;
+  font-size: 1.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.winner-names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+
+.winner-name {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #8b0000;
+  text-shadow: 
+    2px 2px 4px rgba(0, 0, 0, 0.2),
+    0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.winner-separator {
+  font-size: 2rem;
+  color: #8b0000;
+  font-weight: bold;
+}
+
+.winner-card p {
+  margin: 0.5rem 0 0 0;
+  color: #555;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .slot-machine {
+    max-width: 100%;
+    padding: 20px;
+  }
+
+  .slot-reels-container {
+    gap: 10px;
+  }
+
+  .slot-reel-wrapper {
+    max-width: 100px;
+  }
+
+  .slot-reel-item {
+    font-size: 1rem;
+    height: 80px;
+  }
+
+  .casino-spin-button {
+    padding: 1rem 2rem;
+    font-size: 1.2rem;
+  }
+}
