@@ -1,138 +1,139 @@
 import { useState, useEffect, useRef } from 'react'
-import * as XLSX from 'xlsx'
 import './App.css'
 
 function App() {
-  const [participants, setParticipants] = useState<string[]>([
-    '田中太郎',
-    '佐藤花子',
-    '鈴木一郎',
-    '高橋美咲',
-    '伊藤健太'
+  const [participants] = useState<string[]>([
+    '寒河江 慈知',
+    '岩田 和也',
+    '北尾 太一',
+    '笹野 皓太',
+    '谷浦 翔紀',
+    '永見 琉輝',
+    '二木 温',
+    '永谷 智実',
+    '山田 隆太郎',
+    '八代 暦',
+    '戸髙 純平',
+    '窪田 大樹',
+    '三浦 崇宏',
+    '佐藤 快',
+    '林 拓海',
+    '若島 久幸',
+    '杉浦 昇太',
+    '今村 絋',
+    '鈴木 直輝',
+    '正司 敦士',
+    '清水 千裕',
+    '岩田 紗知',
+    '磯田 知輝',
+    '西村 駿輔',
+    '佐々木 浩平',
+    '中野 智基',
+    '善田 俊宏',
+    '中田 涼音',
+    '片山 はるな',
+    '高吉 恵',
+    '濱本 ひかる',
+    'Yan Jiachen',
+    'Takahashi Yusuke',
+    '君塚 大樹',
+    '梶谷 さやか',
+    '藤井 桃子',
+    '芝田 律',
+    '藤井 奏子',
+    '赵 瀚清',
+    'とりい みき',
+    '片脇 卓',
+    '大崎 みさ',
+    'David',
+    'Hosoda Hiroto',
+    '嶋田 嵩大',
+    '仲 思成',
+    '竹内 貴紀',
+    '西村 悠'
   ])
-  const [newName, setNewName] = useState('')
   const [isSpinning, setIsSpinning] = useState([false, false]) // 各リールの回転状態
   const [reelPositions, setReelPositions] = useState([0, 0])
   const [reelStopped, setReelStopped] = useState([false, false]) // 各リールが停止したか
   const [selectedIndices, setSelectedIndices] = useState<number[]>([0, 0]) // 各リールで選ばれたインデックス
-  const [isParticipantsExpanded, setIsParticipantsExpanded] = useState(false) // 参加者一覧の展開状態
   const animationFrameRef = useRef<number | null>(null)
   const startTimeRef = useRef<number>(0)
-  const initialPositionsRef = useRef<number[]>([0, 0])
+  const drumrollStartAudioRef = useRef<HTMLAudioElement | null>(null)
+  const drumrollEndAudioRef = useRef<HTMLAudioElement | null>(null)
+  const celebrationAudioRef = useRef<HTMLAudioElement | null>(null)
+  // reelStoppedの最新状態を保持するためのref
+  const reelStoppedRef = useRef<boolean[]>([false, false])
 
-  const addParticipant = () => {
-    if (newName.trim() && !participants.includes(newName.trim())) {
-      setParticipants([...participants, newName.trim()])
-      setNewName('')
-    }
-  }
-
-  const removeParticipant = (index: number) => {
-    setParticipants(participants.filter((_, i) => i !== index))
-  }
-
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    const fileName = file.name.toLowerCase()
-    const isCSV = fileName.endsWith('.csv')
-    const isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls')
-
-    if (!isCSV && !isExcel) {
-      alert('CSVまたはExcelファイルを選択してください。')
-      return
-    }
-
-    const reader = new FileReader()
-
-    if (isCSV) {
-      reader.onload = (e) => {
-        const text = e.target?.result as string
-        const lines = text.split('\n').map(line => line.trim()).filter(line => line.length > 0)
-        
-        // CSVの各行から名前を抽出（カンマ区切り、最初の列を名前として扱う）
-        const names: string[] = []
-        lines.forEach(line => {
-          // カンマで分割し、最初の列を取得
-          const columns = line.split(',').map(col => col.trim().replace(/^"|"$/g, ''))
-          if (columns[0] && columns[0].length > 0) {
-            names.push(columns[0])
-          }
-        })
-
-        if (names.length > 0) {
-          // 重複を除去して追加
-          const uniqueNames = [...new Set([...participants, ...names])]
-          setParticipants(uniqueNames)
-          alert(`${names.length}人の参加者を追加しました。`)
-        } else {
-          alert('有効な名前が見つかりませんでした。')
-        }
-      }
-      reader.readAsText(file, 'UTF-8')
-    } else if (isExcel) {
-      reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target?.result as ArrayBuffer)
-          const workbook = XLSX.read(data, { type: 'array' })
-          
-          // 最初のシートを取得
-          const firstSheetName = workbook.SheetNames[0]
-          const worksheet = workbook.Sheets[firstSheetName]
-          
-          // シートをJSON形式に変換
-          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 })
-          
-          // 各行から名前を抽出
-          // 2列の場合は連結してフルネームにする、1列の場合はそのまま使用
-          const names: string[] = []
-          jsonData.forEach((row: any) => {
-            if (Array.isArray(row)) {
-              const col1 = row[0] ? String(row[0]).trim() : ''
-              const col2 = row[1] ? String(row[1]).trim() : ''
-              
-              if (col1.length > 0) {
-                // 2列目も存在する場合は連結
-                if (col2.length > 0) {
-                  names.push(`${col1} ${col2}`)
-                } else {
-                  // 1列のみの場合はそのまま使用
-                  names.push(col1)
-                }
-              }
-            }
+  // 音声ファイルの初期化
+  useEffect(() => {
+    // ドラムロール終了音が終わった時に祝いの音を再生するハンドラー
+    // 両方のリールが停止している場合のみcelebrationを再生
+    const handleDrumrollEnd = () => {
+      // 最新のreelStopped状態をチェック
+      if (reelStoppedRef.current.every(stopped => stopped)) {
+        if (celebrationAudioRef.current) {
+          celebrationAudioRef.current.currentTime = 0
+          celebrationAudioRef.current.play().catch(err => {
+            console.log('祝いの音の再生に失敗しました:', err)
           })
-
-          if (names.length > 0) {
-            // 重複を除去して追加
-            const uniqueNames = [...new Set([...participants, ...names])]
-            setParticipants(uniqueNames)
-            alert(`${names.length}人の参加者を追加しました。`)
-          } else {
-            alert('有効な名前が見つかりませんでした。')
-          }
-        } catch (error) {
-          console.error('Excelファイルの読み込みエラー:', error)
-          alert('Excelファイルの読み込みに失敗しました。')
         }
       }
-      reader.readAsArrayBuffer(file)
     }
-
-    // ファイル入力をリセット
-    event.target.value = ''
-  }
+    
+    try {
+      // ドラムロール開始音（ループ再生用）
+      drumrollStartAudioRef.current = new Audio('/sounds/drumroll（start).mp3')
+      drumrollStartAudioRef.current.loop = true
+      drumrollStartAudioRef.current.volume = 0.5
+      drumrollStartAudioRef.current.preload = 'auto'
+      
+      // ドラムロール終了音（1回再生）
+      drumrollEndAudioRef.current = new Audio('/sounds/drumroll(end).mov')
+      drumrollEndAudioRef.current.loop = false
+      drumrollEndAudioRef.current.volume = 0.5
+      drumrollEndAudioRef.current.preload = 'auto'
+      
+      // ドラムロール終了音が終わった時に祝いの音を再生（両方停止時のみ）
+      drumrollEndAudioRef.current.addEventListener('ended', handleDrumrollEnd)
+      
+      // 祝いの音（再生のみ）
+      celebrationAudioRef.current = new Audio('/sounds/celebration.mp3')
+      celebrationAudioRef.current.volume = 0.7
+      celebrationAudioRef.current.preload = 'auto'
+    } catch (error) {
+      console.error('音声ファイルの初期化に失敗しました:', error)
+    }
+    
+    // クリーンアップ
+    return () => {
+      if (drumrollStartAudioRef.current) {
+        drumrollStartAudioRef.current.pause()
+        drumrollStartAudioRef.current = null
+      }
+      if (drumrollEndAudioRef.current) {
+        drumrollEndAudioRef.current.removeEventListener('ended', handleDrumrollEnd)
+        drumrollEndAudioRef.current.pause()
+        drumrollEndAudioRef.current = null
+      }
+      if (celebrationAudioRef.current) {
+        celebrationAudioRef.current.pause()
+        celebrationAudioRef.current = null
+      }
+    }
+  }, [])
 
   const startSpin = () => {
-    if (participants.length === 0) {
-      alert('参加者を追加してください')
-      return
-    }
-
     // 全リールを回転開始
     setIsSpinning([true, true])
     setReelStopped([false, false])
+    
+    // ドラムロール開始音を再生開始（ループ）
+    if (drumrollStartAudioRef.current) {
+      drumrollStartAudioRef.current.currentTime = 0
+      drumrollStartAudioRef.current.play().catch(err => {
+        console.log('ドラムロール開始音の再生に失敗しました:', err)
+      })
+    }
     
     const itemHeight = 100
     const totalHeight = participants.length * itemHeight
@@ -144,136 +145,105 @@ function App() {
     ]
     
     setReelPositions(newPositions)
-    initialPositionsRef.current = newPositions
     startTimeRef.current = Date.now()
-    
-    // アニメーションループを開始
-    const animate = () => {
-      if (!isSpinning.some(spinning => spinning)) {
-        if (animationFrameRef.current) {
-          cancelAnimationFrame(animationFrameRef.current)
-        }
-        return
-      }
-      
-      const speed = 20 // ピクセル/フレーム
-      
-      setReelPositions(prev => {
-        const itemHeight = 100
-        const totalHeight = participants.length * itemHeight
-        return prev.map((pos, index) => {
-          if (isSpinning[index] && !reelStopped[index]) {
-            const newPos = pos + speed
-            // 1サイクルを超えたら最初に戻す
-            return newPos >= totalHeight * 5 ? newPos - totalHeight * 5 : newPos
-          }
-          return pos
-        })
-      })
-      
-      animationFrameRef.current = requestAnimationFrame(animate)
-    }
-    
-    animate()
   }
 
   const stopReel = (reelIndex: number) => {
     if (!isSpinning[reelIndex] || reelStopped[reelIndex]) return
 
-    // ランダムに当選者を選ぶ
-    const randomIndex = Math.floor(Math.random() * participants.length)
+    // ランダムに当選者を選ぶ（既に選ばれた参加者を除外）
+    let availableIndices: number[]
+    if (reelIndex === 0) {
+      // 1つ目のリール: すべての参加者から選ぶ
+      availableIndices = participants.map((_, index) => index)
+    } else {
+      // 2つ目のリール: 1つ目のリールで既に選ばれた人を除外
+      // 1つ目のリールが停止している場合のみ除外処理を行う
+      if (reelStopped[0]) {
+        const firstSelectedIndex = selectedIndices[0]
+        availableIndices = participants
+          .map((_, index) => index)
+          .filter(index => index !== firstSelectedIndex)
+      } else {
+        // 1つ目のリールがまだ停止していない場合は、すべての参加者から選ぶ
+        // （通常は発生しないが、念のため）
+        availableIndices = participants.map((_, index) => index)
+      }
+    }
+    
+    // 利用可能な参加者からランダムに選ぶ
+    const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)]
     const itemHeight = 100
     const totalHeight = participants.length * itemHeight
-    const windowHeight = 300 // スロットウィンドウの高さ（.slot-reel-frame の高さ）
-    const padding = 15 // .slot-reel-frame の padding
+    const padding = 0 // .slot-reel-frame の padding
     
     // extendedParticipantsは5回繰り返されているので、最大5サイクル分まで使用可能
     // ただし、最後のサイクルは表示範囲を考慮して使わない（安全マージン）
     const maxCycles = 5
     const maxSafePosition = totalHeight * (maxCycles - 1) // 4サイクル目まで安全に使用可能
     
-    // スロットウィンドウの中央位置（.slot-reel-frame の上端からの距離）
-    const windowCenter = windowHeight / 2 // 150px
+    // インジケーターの位置（コンテンツの上端からの距離）
+    // インジケーターは margin-top: 100px、高さ: 100px
+    // padding: 0pxなので、インジケーターの上端はフレーム上端から100px、コンテンツ上端からも100px
+    // インジケーターの下端: フレーム上端から200px、コンテンツ上端からも200px
+    const indicatorTop = 100 - padding // 100px（コンテンツの上端からの距離）
     
-    // .slot-reel-content は .slot-reel-frame の中にあり、padding: 15px がある
-    // コンテンツの上端は .slot-reel-frame の上端から 15px 下の位置
-    // スロットウィンドウの中央（150px）は、コンテンツの上端から見ると 150px - 15px = 135px
-    // 30px上にずらすため、105pxにする（25px + 5px）
-    // さらに200px上にずらすため、-95pxにする
-    const targetCenter = windowCenter - padding - 30 - 200 // -95px（コンテンツの上端からの距離）
-    
-    // 選択項目の上端が同じy座標で止まるように計算
-    // 目標：選択項目の上端が targetTop に来るようにする
-    const targetTop = targetCenter - itemHeight / 2 // 選択項目の上端の目標位置
-    
+    // 選ばれたアイテムの上端を100px、下端を200pxに停止させる
     // 現在の位置を取得
     const currentPosition = reelPositions[reelIndex]
     
-    // 選択項目の上端が targetTop に来るために必要な finalPosition を計算
-    // 現在の位置から下向き（正の方向）に移動して目標位置に到達できるようにする
-    // 各サイクルで選択項目が targetTop に来る位置を計算し、現在の位置より大きく、かつ範囲内のものを選ぶ
+    // 両方のスロットで常に同じサイクルを使用することで、位置のランダム性を解消
+    // 両方のスロットのcurrentPositionの最小値を基準にサイクルを決定することで、
+    // 両方のスロットで同じサイクルが選ばれるようにする
+    const minCurrentPosition = Math.min(...reelPositions)
     
-    let finalPosition = 0
-    let found = false
+    // 常に3サイクル目を試す
+    const fixedCycle = 3
+    const cycle3Position = fixedCycle * totalHeight + randomIndex * itemHeight - indicatorTop
     
-    // 2サイクル目から4サイクル目までを試す（安全な範囲内）
-    for (let cycle = 2; cycle <= 4; cycle++) {
-      const selectedItemTop = cycle * totalHeight + randomIndex * itemHeight
-      const candidatePosition = selectedItemTop - targetTop
-      
-      // 現在の位置より大きく、かつ範囲内の場合
-      if (candidatePosition > currentPosition && candidatePosition <= maxSafePosition) {
-        finalPosition = candidatePosition
-        found = true
-        break
-      }
+    // 最小のcurrentPositionを基準にサイクルを決定することで、
+    // 両方のスロットで同じサイクルが選ばれる
+    let useCycle = fixedCycle
+    if (cycle3Position <= minCurrentPosition || cycle3Position > maxSafePosition) {
+      useCycle = 4
     }
     
-    // 見つからなかった場合（現在の位置が非常に大きい場合）、最小限のサイクルを使用
-    if (!found) {
-      // 現在の位置から1サイクル分だけ進んだ位置で、選択項目がtargetTopに来るようにする
-      const nextCycle = Math.ceil((currentPosition + totalHeight) / totalHeight)
-      const safeCycle = Math.min(nextCycle, 4) // 最大4サイクル目まで
-      const selectedItemTop = safeCycle * totalHeight + randomIndex * itemHeight
-      finalPosition = selectedItemTop - targetTop
+    // 選択したサイクルでのアイテムの上端位置（コンテンツの上端からの距離）
+    const selectedItemTop = useCycle * totalHeight + randomIndex * itemHeight
+    
+    // アイテムの上端がインジケーターの上端（100px）に来るようにする
+    // translateY(-finalPosition) で移動するので
+    // selectedItemTop - finalPosition = indicatorTop
+    // よって: finalPosition = selectedItemTop - indicatorTop
+    let finalPosition = selectedItemTop - indicatorTop
+    
+    // 両方のスロットで同じロジックを使用するため、最小位置を基準に調整
+    // ただし、このスロットの現在の位置より大きくする必要がある
+    if (finalPosition <= minCurrentPosition || finalPosition > maxSafePosition) {
+      // 4サイクル目を使用
+      const nextCycle = 4
+      const selectedItemTopNext = nextCycle * totalHeight + randomIndex * itemHeight
+      finalPosition = selectedItemTopNext - indicatorTop
       
-      // 範囲チェック：maxSafePositionを超えないようにする
+      // 範囲チェック
       if (finalPosition > maxSafePosition) {
-        // 4サイクル目の最後の項目を使用
-        const lastItemTop = 4 * totalHeight + (participants.length - 1) * itemHeight
-        finalPosition = lastItemTop - targetTop
+        finalPosition = 4 * totalHeight + (participants.length - 1) * itemHeight - indicatorTop
       }
     }
     
-    // finalPositionから実際に表示される位置を逆算して、正しいrandomIndexを計算
-    // インジケーターの実際の位置を考慮する必要がある
-    // インジケーターの中央位置：margin-top: 100px、高さ: 100px
-    // スロットウィンドウの上端からの距離で、中央は150px
-    // コンテンツの上端からの距離に変換（padding: 15pxを考慮）
-    const indicatorCenter = 150 - padding // 135px（コンテンツの上端からの距離）
-    
-    // translateY(-finalPosition)で移動後、インジケーターの中央（135px）に来るアイテムの位置を計算
-    // アイテムの中央がインジケーターの中央に来るように設定されている
-    // つまり: itemCenter - finalPosition = indicatorCenter
-    // よって: itemCenter = finalPosition + indicatorCenter
-    // itemCenter = itemTop + itemHeight / 2 なので
-    // itemTop = itemCenter - itemHeight / 2 = finalPosition + indicatorCenter - itemHeight / 2
-    const actualItemTop = finalPosition + indicatorCenter - itemHeight / 2
-    
-    // actualItemTopから、どのサイクルのどのインデックスかを直接計算
-    // actualItemTopは、extendedParticipants内でのアイテムの上端位置（コンテンツの上端からの距離）
-    // これをtotalHeightで割ると、サイクル数とサイクル内の位置が分かる
-    const cycleNumber = Math.floor(actualItemTop / totalHeight)
-    const positionInCycle = actualItemTop - (cycleNumber * totalHeight)
-    
-    // サイクル内でのインデックスを計算（itemHeightで割る）
-    // Math.floorを使用して、より正確に計算
-    const indexInCycle = Math.floor(positionInCycle / itemHeight)
-    
-    // 実際に表示されるインデックス（participants配列のインデックス）
-    // indexInCycleが負の値になる可能性があるため、正の値に調整
-    const adjustedIndex = indexInCycle < 0 ? indexInCycle + participants.length : indexInCycle
-    const actualSelectedIndex = adjustedIndex % participants.length
+    // このスロットの現在の位置より大きくする必要がある場合は、さらに調整
+    if (finalPosition <= currentPosition) {
+      // 現在の位置から1サイクル分進んだ位置で、選択したサイクルのアイテムが来るようにする
+      const adjustedCycle = Math.ceil((currentPosition + indicatorTop + totalHeight) / totalHeight)
+      const safeCycle = Math.min(adjustedCycle, 4)
+      const adjustedItemTop = safeCycle * totalHeight + randomIndex * itemHeight
+      finalPosition = adjustedItemTop - indicatorTop
+      
+      // 最終的な範囲チェック
+      if (finalPosition > maxSafePosition) {
+        finalPosition = 4 * totalHeight + (participants.length - 1) * itemHeight - indicatorTop
+      }
+    }
     
     // リールを停止（下向きの回転を維持したまま目標位置に到達）
     const newPositions = [...reelPositions]
@@ -286,13 +256,66 @@ function App() {
 
     const newStopped = [...reelStopped]
     newStopped[reelIndex] = true
-    setReelStopped(newStopped)
 
+    // finalPositionから実際にインジケーター中央（150px）に表示される名前のインデックスを計算
+    // translateY(-finalPosition)で移動後、インジケーターの中央（150px）に来るアイテムを特定
+    // インジケーターの中央位置: 100px + 50px = 150px（コンテンツの上端からの距離）
+    const indicatorCenter = 150 // インジケーターの中央位置（padding: 0なので）
+    // アイテムの中央 = finalPosition + indicatorCenter
+    const itemCenter = finalPosition + indicatorCenter
+    // アイテムの上端 = itemCenter - itemHeight / 2
+    const itemTop = itemCenter - itemHeight / 2
+    // どのサイクルのどのインデックスかを計算
+    const cycleNumber = Math.floor(itemTop / totalHeight)
+    const positionInCycle = itemTop - (cycleNumber * totalHeight)
+    const indexInCycle = Math.floor(positionInCycle / itemHeight)
+    // 実際にインジケーター中央（100-200pxの範囲）に表示される名前のインデックス（49名固定）
+    const displayedIndex = (indexInCycle + participants.length) % participants.length
+    
+    // インジケーター位置（100-200px）に表示されている名前をそのまま当選者として使用
+    const winnerIndex = displayedIndex
     const newSelected = [...selectedIndices]
-    newSelected[reelIndex] = actualSelectedIndex
+    newSelected[reelIndex] = winnerIndex
     setSelectedIndices(newSelected)
+    
+    // 状態を更新
+    setReelStopped(newStopped)
+    reelStoppedRef.current = newStopped
+    
+    // どちらのリールが停止した時でも、drumroll(end)を再生
+    // 両方のリールが停止した場合は、drumroll(start)も停止
+    const allStoppedNow = newStopped.every(stopped => stopped)
+    if (allStoppedNow) {
+      // drumroll(start)を停止（両方のリールが停止した場合のみ）
+      if (drumrollStartAudioRef.current) {
+        drumrollStartAudioRef.current.pause()
+        drumrollStartAudioRef.current.currentTime = 0
+      }
+    }
+    
+    // drumroll(end)を再生（どちらのリールが停止した時でも）
+    if (drumrollEndAudioRef.current) {
+      // 既に再生中の場合は一度停止してから再開
+      drumrollEndAudioRef.current.pause()
+      drumrollEndAudioRef.current.currentTime = 0
+      drumrollEndAudioRef.current.play().catch(err => {
+        console.log('ドラムロール終了音の再生に失敗しました:', err)
+        // .movファイルが再生できない場合は、両方停止時のみ直接celebrationを再生
+        if (allStoppedNow && celebrationAudioRef.current) {
+          celebrationAudioRef.current.currentTime = 0
+          celebrationAudioRef.current.play().catch(celebErr => {
+            console.log('祝いの音の再生に失敗しました:', celebErr)
+          })
+        }
+      })
+    }
   }
   
+  // reelStoppedの状態をrefに同期
+  useEffect(() => {
+    reelStoppedRef.current = reelStopped
+  }, [reelStopped])
+
   // 回転状態が変わったときにアニメーションを更新
   useEffect(() => {
     if (isSpinning.some(spinning => spinning)) {
@@ -336,86 +359,37 @@ function App() {
     }
   }, [isSpinning, reelStopped, participants.length])
 
+
   const reset = () => {
-    setParticipants(['田中太郎', '佐藤花子', '鈴木一郎', '高橋美咲', '伊藤健太'])
+    // すべての音声を停止
+    if (drumrollStartAudioRef.current) {
+      drumrollStartAudioRef.current.pause()
+      drumrollStartAudioRef.current.currentTime = 0
+    }
+    if (drumrollEndAudioRef.current) {
+      drumrollEndAudioRef.current.pause()
+      drumrollEndAudioRef.current.currentTime = 0
+    }
+    if (celebrationAudioRef.current) {
+      celebrationAudioRef.current.pause()
+      celebrationAudioRef.current.currentTime = 0
+    }
+    
     setReelPositions([0, 0])
     setIsSpinning([false, false])
     setReelStopped([false, false])
+    reelStoppedRef.current = [false, false]
     setSelectedIndices([0, 0])
   }
 
   // 参加者リストを複数回繰り返してスクロール効果を作る
   const extendedParticipants = [...participants, ...participants, ...participants, ...participants, ...participants]
 
-  // 両方のリールが停止したかチェック
-  const allStopped = reelStopped.every(stopped => stopped)
-
   return (
     <div className="app">
       <h1>🎰 Slot Chance 🎰</h1>
       
       <div className="container">
-        <div className="input-section">
-          <h2>参加者を追加</h2>
-          <div className="input-group">
-            <input
-              type="text"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && addParticipant()}
-              placeholder="名前を入力"
-              className="name-input"
-            />
-            <button onClick={addParticipant} className="add-button">
-              追加
-            </button>
-          </div>
-
-          <div className="file-upload-section">
-            <label htmlFor="file-upload" className="file-upload-label">
-              <span className="file-upload-icon">📁</span>
-              CSV/Excelファイルから参加者を追加
-            </label>
-            <input
-              id="file-upload"
-              type="file"
-              accept=".csv,.xlsx,.xls"
-              onChange={handleFileUpload}
-              className="file-upload-input"
-            />
-            <p className="file-upload-hint">
-              CSV形式：1行に1名、またはカンマ区切りで最初の列が名前
-            </p>
-          </div>
-
-          {participants.length > 0 && (
-            <div className="participants-list">
-              <h3 
-                onClick={() => setIsParticipantsExpanded(!isParticipantsExpanded)}
-                className="participants-list-header"
-                style={{ cursor: 'pointer' }}
-              >
-                参加者一覧 ({participants.length}人) {isParticipantsExpanded ? '▼' : '▶'}
-              </h3>
-              {isParticipantsExpanded && (
-                <div className="participants">
-                  {participants.map((name, index) => (
-                    <div key={index} className="participant-tag">
-                      {name}
-                      <button
-                        onClick={() => removeParticipant(index)}
-                        className="remove-button"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
         <div className="slot-section">
           <div className="slot-machine">
             <div className="slot-machine-top">
@@ -440,15 +414,11 @@ function App() {
                           : `transform 0.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)`,
                       }}
                     >
-                      {participants.length > 0 ? (
-                        extendedParticipants.map((name, index) => (
-                          <div key={index} className="slot-reel-item">
-                            {name}
-                          </div>
-                        ))
-                      ) : (
-                        <div className="slot-reel-item empty">参加者を追加</div>
-                      )}
+                      {extendedParticipants.map((name, index) => (
+                        <div key={index} className="slot-reel-item">
+                          {name}
+                        </div>
+                      ))}
                     </div>
                   </div>
                   <div className="reel-indicator"></div>
@@ -465,35 +435,33 @@ function App() {
 
             <div className="slot-machine-bottom">
               <div className="slot-machine-controls">
-                <button
-                  onClick={startSpin}
-                  disabled={isSpinning.some(spinning => spinning) || participants.length === 0}
-                  className="casino-spin-button"
-                >
+                  <button
+                    onClick={startSpin}
+                    disabled={isSpinning.some(spinning => spinning)}
+                    className="casino-spin-button"
+                  >
                   <span className="spin-text">START</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {participants.length > 0 && (
-            <button onClick={reset} className="reset-button">
-              リセット
-            </button>
-          )}
+          <button onClick={reset} className="reset-button">
+            リセット
+          </button>
+        </div>
 
-          {allStopped && (
-            <div className="winner-section">
-              <div className="winner-card">
-                <h2>🎊 当選者 🎊</h2>
-                <div className="winner-names">
-                  <div className="winner-name">{participants[selectedIndices[0]]}さん</div>
-                  <div className="winner-separator">×</div>
-                  <div className="winner-name">{participants[selectedIndices[1]]}さん</div>
-                </div>
+        <div className="winner-section">
+          <div className={`winner-card ${reelStopped.every(stopped => stopped) ? 'has-winner' : ''}`}>
+            <h2>🎊 当選者 🎊</h2>
+            {reelStopped.every(stopped => stopped) && (
+              <div className="winner-names">
+                <div className="winner-name">{participants[selectedIndices[0]]}さん</div>
+                <div className="winner-separator">×</div>
+                <div className="winner-name">{participants[selectedIndices[1]]}さん</div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
