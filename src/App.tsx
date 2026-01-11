@@ -56,6 +56,7 @@ function App() {
   const [reelPositions, setReelPositions] = useState([0, 0])
   const [reelStopped, setReelStopped] = useState([false, false]) // 各リールが停止したか
   const [selectedIndices, setSelectedIndices] = useState<number[]>([0, 0]) // 各リールで選ばれたインデックス
+  const [hasStarted, setHasStarted] = useState(false) // リールが開始されたかどうか
   const animationFrameRef = useRef<number | null>(null)
   const startTimeRef = useRef<number>(0)
   const drumrollStartAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -123,6 +124,9 @@ function App() {
   }, [])
 
   const startSpin = () => {
+    // リール開始フラグを立てる
+    setHasStarted(true)
+    
     // 全リールを回転開始
     setIsSpinning([true, true])
     setReelStopped([false, false])
@@ -380,6 +384,7 @@ function App() {
     setReelStopped([false, false])
     reelStoppedRef.current = [false, false]
     setSelectedIndices([0, 0])
+    setHasStarted(false)
   }
 
   // 参加者リストを複数回繰り返してスクロール効果を作る
@@ -405,26 +410,32 @@ function App() {
               {[0, 1].map((reelIndex) => (
                 <div key={reelIndex} className="slot-reel-wrapper">
                   <div className="slot-reel-frame">
-                    <div
-                      className="slot-reel-content"
-                      style={{
-                        transform: `translateY(-${reelPositions[reelIndex]}px)`,
-                        transition: isSpinning[reelIndex] && !reelStopped[reelIndex]
-                          ? 'none'
-                          : `transform 0.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)`,
-                      }}
-                    >
-                      {extendedParticipants.map((name, index) => (
-                        <div key={index} className="slot-reel-item">
-                          {name}
-                        </div>
-                      ))}
-                    </div>
+                    {hasStarted ? (
+                      <div
+                        className="slot-reel-content"
+                        style={{
+                          transform: `translateY(-${reelPositions[reelIndex]}px)`,
+                          transition: isSpinning[reelIndex] && !reelStopped[reelIndex]
+                            ? 'none'
+                            : `transform 0.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)`,
+                        }}
+                      >
+                        {extendedParticipants.map((name, index) => (
+                          <div key={index} className="slot-reel-item">
+                            {name}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="slot-reel-placeholder">
+                        <div className="start-message">STARTを<br />押して下さい</div>
+                      </div>
+                    )}
                   </div>
                   <div className="reel-indicator"></div>
                   <button
                     onClick={() => stopReel(reelIndex)}
-                    disabled={!isSpinning[reelIndex] || reelStopped[reelIndex]}
+                    disabled={!hasStarted || !isSpinning[reelIndex] || reelStopped[reelIndex]}
                     className="stop-button"
                   >
                     {reelStopped[reelIndex] ? '停止済み' : 'ストップ'}
@@ -457,7 +468,6 @@ function App() {
             {reelStopped.every(stopped => stopped) && (
               <div className="winner-names">
                 <div className="winner-name">{participants[selectedIndices[0]]}さん</div>
-                <div className="winner-separator">×</div>
                 <div className="winner-name">{participants[selectedIndices[1]]}さん</div>
               </div>
             )}
