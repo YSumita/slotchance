@@ -59,6 +59,7 @@ function App() {
   const [hasStarted, setHasStarted] = useState(false) // リールが開始されたかどうか
   const animationFrameRef = useRef<number | null>(null)
   const startTimeRef = useRef<number>(0)
+  const bgmAudioRef = useRef<HTMLAudioElement | null>(null)
   const drumrollStartAudioRef = useRef<HTMLAudioElement | null>(null)
   const drumrollEndAudioRef = useRef<HTMLAudioElement | null>(null)
   const celebrationAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -82,6 +83,16 @@ function App() {
     }
     
     try {
+      // BGM（常時ループ再生）
+      bgmAudioRef.current = new Audio('/sounds/casino_bgm.mp3')
+      bgmAudioRef.current.loop = true
+      bgmAudioRef.current.volume = 0.3 // 他のSEと重ならないように少し低めに設定
+      bgmAudioRef.current.preload = 'auto'
+      // BGMを自動再生開始
+      bgmAudioRef.current.play().catch(err => {
+        console.log('BGMの再生に失敗しました:', err)
+      })
+      
       // ドラムロール開始音（ループ再生用）
       drumrollStartAudioRef.current = new Audio('/sounds/drumroll（start).mp3')
       drumrollStartAudioRef.current.loop = true
@@ -107,6 +118,10 @@ function App() {
     
     // クリーンアップ
     return () => {
+      if (bgmAudioRef.current) {
+        bgmAudioRef.current.pause()
+        bgmAudioRef.current = null
+      }
       if (drumrollStartAudioRef.current) {
         drumrollStartAudioRef.current.pause()
         drumrollStartAudioRef.current = null
@@ -365,7 +380,7 @@ function App() {
 
 
   const reset = () => {
-    // すべての音声を停止
+    // すべての音声を停止（BGMは継続再生）
     if (drumrollStartAudioRef.current) {
       drumrollStartAudioRef.current.pause()
       drumrollStartAudioRef.current.currentTime = 0
@@ -378,6 +393,7 @@ function App() {
       celebrationAudioRef.current.pause()
       celebrationAudioRef.current.currentTime = 0
     }
+    // BGMは停止しない（常時再生のため）
     
     setReelPositions([0, 0])
     setIsSpinning([false, false])
