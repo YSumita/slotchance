@@ -3,6 +3,10 @@ import './App.css'
 
 function App() {
   const [participants] = useState<string[]>([
+    '住田 聡樹',
+    '住田 典子',
+    '住田 将人',
+    '住田 遼人',
     '寒河江 慈知',
     '岩田 和也',
     '北尾 太一',
@@ -12,45 +16,49 @@ function App() {
     '二木 温',
     '永谷 智実',
     '山田 隆太郎',
-    '八代 暦',
+    '八代 歴',
     '戸髙 純平',
     '窪田 大樹',
-    '三浦 崇宏',
+    '三浦 崇寛',
     '佐藤 快',
     '林 拓海',
     '若島 久幸',
     '杉浦 昇太',
-    '今村 絋',
+    '今村 紘',
     '鈴木 直輝',
     '正司 敦士',
-    '清水 千裕',
-    '岩田 紗知',
+    '十河 千裕',
+    'ヘレン 紗知',
     '磯田 知輝',
-    '西村 駿輔',
+    '片脇 卓',
+    '大崎 実紗',
+    '高 宇豐',
+    '細田 寛人',
+    '西村 駿佑',
     '佐々木 浩平',
     '中野 智基',
     '善田 俊宏',
-    '中田 涼音',
-    '片山 はるな',
-    '高吉 恵',
-    '濱本 ひかる',
-    'Yan Jiachen',
-    'Takahashi Yusuke',
-    '君塚 大樹',
-    '梶谷 さやか',
-    '藤井 桃子',
-    '芝田 律',
-    '藤井 奏子',
-    '赵 瀚清',
-    'とりい みき',
-    '片脇 卓',
-    '大崎 みさ',
-    'David',
-    'Hosoda Hiroto',
     '嶋田 嵩大',
     '仲 思成',
     '竹内 貴紀',
-    '西村 悠'
+    '西村 悠',
+    '中田 涼音',
+    '片山 晴菜',
+    '高吉 慧',
+    '濱本 ひかる',
+    'Yan Jiacheng',
+    '高橋 佑介',
+    '君塚 大樹',
+    '梶谷 さやか',
+    '髙市 桃子',
+    'ソン スンファン',
+    '褚 婉菲',
+    '芝田 律',
+    '藤井 奏子',
+    '趙 瀚清',
+    '鳥谷 実樹',
+    '李 诗韵',
+    '蔡 华刚'
   ])
   const [isSpinning, setIsSpinning] = useState([false, false]) // 各リールの回転状態
   const [reelPositions, setReelPositions] = useState([0, 0])
@@ -84,7 +92,7 @@ function App() {
     
     try {
       // BGM（常時ループ再生）
-      bgmAudioRef.current = new Audio('/sounds/casino_bgm.mp3')
+      bgmAudioRef.current = new Audio(`${import.meta.env.BASE_URL}sounds/casino_bgm.mp3`)
       bgmAudioRef.current.loop = true
       bgmAudioRef.current.volume = 0.3 // 他のSEと重ならないように少し低めに設定
       bgmAudioRef.current.preload = 'auto'
@@ -94,13 +102,13 @@ function App() {
       })
       
       // ドラムロール開始音（ループ再生用）
-      drumrollStartAudioRef.current = new Audio('/sounds/drumroll（start).mp3')
+      drumrollStartAudioRef.current = new Audio(`${import.meta.env.BASE_URL}sounds/drumroll（start).mp3`)
       drumrollStartAudioRef.current.loop = true
       drumrollStartAudioRef.current.volume = 0.5
       drumrollStartAudioRef.current.preload = 'auto'
       
       // ドラムロール終了音（1回再生）
-      drumrollEndAudioRef.current = new Audio('/sounds/drumroll(end).mov')
+      drumrollEndAudioRef.current = new Audio(`${import.meta.env.BASE_URL}sounds/drumroll(end).mov`)
       drumrollEndAudioRef.current.loop = false
       drumrollEndAudioRef.current.volume = 0.5
       drumrollEndAudioRef.current.preload = 'auto'
@@ -109,7 +117,7 @@ function App() {
       drumrollEndAudioRef.current.addEventListener('ended', handleDrumrollEnd)
       
       // 祝いの音（再生のみ）
-      celebrationAudioRef.current = new Audio('/sounds/celebration.mp3')
+      celebrationAudioRef.current = new Audio(`${import.meta.env.BASE_URL}sounds/celebration.mp3`)
       celebrationAudioRef.current.volume = 0.7
       celebrationAudioRef.current.preload = 'auto'
     } catch (error) {
